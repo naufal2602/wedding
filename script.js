@@ -1,50 +1,63 @@
-// Ganti tanggal acara di bawah ini jika tanggal pernikahan berubah.
-// Format: YYYY-MM-DDTHH:mm:ss+07:00 (WIB)
-const weddingDate = new Date("2026-12-20T08:00:00+07:00").getTime();
+// Nama tamu dibaca dari parameter URL, contoh: https://domainkamu.com/?to=Amri
+const params = new URLSearchParams(window.location.search);
+const guestName = (params.get("to") || "Tamu Undangan").trim();
 
+const guestNameEl = document.getElementById("guest-name");
+const rsvpNameEl = document.getElementById("rsvp-name");
+guestNameEl.textContent = guestName;
+rsvpNameEl.value = guestName;
+
+const cover = document.getElementById("cover");
+const invitation = document.getElementById("invitation");
+document.getElementById("open-invitation").addEventListener("click", () => {
+  cover.classList.add("hidden");
+  invitation.classList.remove("hidden");
+  document.body.style.background = "#fbf7f0";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+// Countdown ke tanggal acara. Ubah tanggal di sini jika jadwal berubah.
+const weddingDate = new Date("2027-10-20T08:00:00+07:00").getTime();
 function updateCountdown() {
   const distance = weddingDate - Date.now();
-  const ids = ["days", "hours", "minutes", "seconds"];
-  if (distance <= 0) {
-    ids.forEach((id) => document.getElementById(id).textContent = "00");
-    return;
-  }
-  const values = [
-    Math.floor(distance / (1000 * 60 * 60 * 24)),
-    Math.floor((distance / (1000 * 60 * 60)) % 24),
-    Math.floor((distance / (1000 * 60)) % 60),
-    Math.floor((distance / 1000) % 60)
-  ];
-  ids.forEach((id, index) => {
-    document.getElementById(id).textContent = String(values[index]).padStart(2, "0");
+  const safeDistance = Math.max(0, distance);
+  const values = {
+    days: Math.floor(safeDistance / 86400000),
+    hours: Math.floor((safeDistance % 86400000) / 3600000),
+    minutes: Math.floor((safeDistance % 3600000) / 60000),
+    seconds: Math.floor((safeDistance % 60000) / 1000)
+  };
+  Object.entries(values).forEach(([id, value]) => {
+    document.getElementById(id).textContent = String(value).padStart(2, "0");
   });
 }
 updateCountdown();
 setInterval(updateCountdown, 1000);
 
-// GANTI nomor berikut dengan nomor WhatsApp penerima, gunakan kode negara.
-// Contoh Indonesia: 6281234567890 (tanpa +, spasi, atau angka 0 di depan).
-const whatsappNumber = "6281234567890";
-
-document.getElementById("rsvp-form").addEventListener("submit", (event) => {
-  event.preventDefault();
-  const name = document.getElementById("guest-name").value.trim();
+// RSVP diarahkan ke WhatsApp. Ganti nomor di bawah dengan nomor WhatsApp tuan rumah.
+// Gunakan format internasional tanpa tanda +, contoh 6281234567890.
+const WHATSAPP_NUMBER = "6281234567890";
+document.getElementById("send-rsvp").addEventListener("click", () => {
   const attendance = document.getElementById("attendance").value;
   const count = document.getElementById("guest-count").value;
-  const message = `Halo, saya ${name}.\\nKonfirmasi kehadiran: ${attendance}.\\nJumlah tamu: ${count}.\\nTerima kasih atas undangannya.`;
-  const url = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
-  window.open(url, "_blank", "noopener,noreferrer");
+  const message = `Assalamu'alaikum, saya ${guestName}. Konfirmasi kehadiran: ${attendance}. Jumlah tamu: ${count}.`;
+  const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+  window.open(url, "_blank", "noopener");
 });
 
-const menuToggle = document.querySelector(".menu-toggle");
-const navLinks = document.querySelector(".nav-links");
-menuToggle.addEventListener("click", () => {
-  const isOpen = navLinks.classList.toggle("open");
-  menuToggle.setAttribute("aria-expanded", String(isOpen));
-});
-navLinks.querySelectorAll("a").forEach((link) => {
-  link.addEventListener("click", () => {
-    navLinks.classList.remove("open");
-    menuToggle.setAttribute("aria-expanded", "false");
-  });
+// Musik opsional: tambahkan file assets/music.mp3 milik sendiri.
+const music = document.getElementById("background-music");
+const musicButton = document.getElementById("music-toggle");
+musicButton.addEventListener("click", async () => {
+  if (music.paused) {
+    try {
+      await music.play();
+      musicButton.textContent = "♫ Matikan Musik";
+    } catch (error) {
+      alert("Tambahkan file assets/music.mp3 terlebih dahulu untuk mengaktifkan musik.");
+    }
+  } else {
+    music.pause();
+    musicButton.textContent = "♫ Musik";
+  }
 });

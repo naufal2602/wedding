@@ -1,45 +1,46 @@
-# Wedding Invitation Website
+# Website Undangan Pernikahan – Nurul & Husni
 
-Website undangan pernikahan sederhana, responsif, dan siap di-deploy ke GitHub Pages atau Vercel.
+Website undangan digital statis, responsif, dan siap di-deploy ke GitHub Pages atau Vercel.
 
-## Isi project
-- `index.html` — struktur halaman dan konten undangan
-- `style.css` — desain responsif
-- `script.js` — countdown, menu mobile, dan RSVP WhatsApp
+## Menjalankan lokal
+Buka `index.html` di browser, atau jalankan local server:
+```bash
+python -m http.server 8000
+```
+Lalu buka `http://localhost:8000/?to=Amri`.
 
-## Cara menjalankan lokal
-Tidak membutuhkan backend atau proses build.
-1. Ekstrak file ZIP.
-2. Buka folder project.
-3. Buka `index.html` di browser.
+## Personalisasi nama tamu
+Tambahkan query parameter `to` pada URL:
+- `https://domainkamu.vercel.app/?to=Amri`
+- `https://domainkamu.vercel.app/?to=Budi`
+- `https://domainkamu.vercel.app/?to=Keluarga%20Budi`
 
-Disarankan menggunakan ekstensi **Live Server** di VS Code untuk preview lokal.
+Tombol **Buka Undangan** menutup halaman cover dan membuka halaman isi undangan. Nama tamu yang sama ditampilkan pada form RSVP.
 
-## Hal yang wajib diganti sebelum publish
-Cari dan ubah data contoh berikut di `index.html`:
-- `Alya & Raka` — nama pasangan
-- `Minggu, 20 Desember 2026` — tanggal acara
-- Nama orang tua
-- Nama dan alamat venue
-- Link Google Maps
-- Foto-foto contoh (saat ini memakai URL Unsplash)
+## Bagian yang perlu diganti sebelum dipublikasikan
+Edit `index.html`:
+- Nama mempelai, tanggal, nama orang tua.
+- Jam akad/resepsi.
+- Nama gedung dan alamat.
 
-Di `script.js`:
-- Ubah `weddingDate` agar countdown sesuai tanggal dan jam acara.
-- Ubah `whatsappNumber` menjadi nomor WhatsApp penerima dengan format internasional, contoh `6281234567890`.
+Edit `script.js`:
+- `weddingDate` sesuai tanggal dan jam acara.
+- `WHATSAPP_NUMBER` menjadi nomor WhatsApp tuan rumah (format 62..., tanpa +).
 
-## Deploy ke GitHub dan Vercel
-1. Buat repository baru di GitHub.
-2. Ekstrak ZIP, lalu upload seluruh isi folder project ke repository (pastikan `index.html` berada di root repository).
-3. Buka https://vercel.com/ dan login menggunakan GitHub.
-4. Klik **Add New → Project**, lalu import repository tadi.
-5. Framework Preset: **Other**.
-6. Build Command dan Output Directory: kosongkan (atau gunakan default static site Vercel).
-7. Klik **Deploy**.
+## Foto dan musik
+Letakkan foto sendiri di folder `assets/` dengan nama:
+- `hero.jpg`
+- `gallery-1.jpg`
+- `gallery-2.jpg`
+- `gallery-3.jpg`
 
-Setiap kali melakukan `git push` ke branch yang terhubung, Vercel akan otomatis melakukan deployment ulang.
+Opsional, tambahkan `music.mp3` ke folder `assets/`. Gunakan musik yang memang Anda punya hak untuk menggunakannya. Jika file foto/musik belum ditambahkan, area foto menampilkan warna latar cadangan.
 
-## Catatan
-- Website ini hanya frontend statis. Form RSVP membuka WhatsApp dengan pesan yang sudah terisi; pengunjung tetap menekan tombol kirim di WhatsApp.
-- Foto dan font menggunakan layanan eksternal (Unsplash dan Google Fonts), jadi perlu koneksi internet.
-- Nomor WhatsApp pada project masih nomor contoh. Ganti sebelum website dipublikasikan.
+## Deploy ke Vercel
+1. Ekstrak ZIP.
+2. Upload folder project ke repository GitHub.
+3. Di Vercel pilih **Add New → Project**, lalu import repository tersebut.
+4. Framework Preset pilih **Other**; Build Command dan Output Directory dikosongkan/default.
+5. Klik Deploy.
+
+Tidak membutuhkan database atau environment variable.
