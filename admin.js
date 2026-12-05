@@ -1,25 +1,68 @@
-let adminPassword = "";
+let googleCredential = "";
+let googleEmail = "";
 const $ = (id) => document.getElementById(id);
+
+function googleLoginCallback(response) {
+  googleCredential = response.credential;
+  try {
+    const payloadPart = googleCredential.split(".")[1];
+    const payload = JSON.parse(atob(payloadPart.replace(/-/g, "+").replace(/_/g, "/")));
+    googleEmail = (payload.email || "").toLowerCase();
+  } catch {
+    $("login-message").textContent = "Tidak dapat membaca identitas Google. Silakan coba lagi.";
+    return;
+  }
+
+  if (googleEmail !== "c30109220094@aeu.edu.my") {
+    googleCredential = "";
+    $("login-message").textContent = "Akses ditolak. Gunakan akun c30109220094@aeu.edu.my.";
+    return;
+  }
+
+  loadGuests().then(() => {
+    $("login-panel").classList.add("hidden");
+    $("dashboard").classList.remove("hidden");
+    $("signed-in-email").textContent = `Login sebagai ${googleEmail}`;
+  }).catch((error) => {
+    googleCredential = "";
+    $("login-message").textContent = error.message;
+  });
+}
+
+window.addEventListener("load", () => {
+  const waitForGoogle = setInterval(() => {
+    if (window.google?.accounts?.id) {
+      clearInterval(waitForGoogle);
+      const clientId = window.GOOGLE_CLIENT_ID;
+      if (!clientId) {
+        $("login-message").textContent = "Konfigurasi Google Client ID belum dipasang. Tambahkan GOOGLE_CLIENT_ID dan isi Client ID pada admin.html.";
+        return;
+      }
+      google.accounts.id.initialize({
+        client_id: clientId,
+        callback: googleLoginCallback,
+        auto_select: false
+      });
+      google.accounts.id.renderButton($("google-button"), {
+        theme: "outline", size: "large", text: "signin_with", shape: "rectangular", width: 280
+      });
+    }
+  }, 100);
+});
+
 async function api(path, options = {}) {
   const response = await fetch(path, {
     ...options,
-    headers: { "Content-Type": "application/json", "x-admin-password": adminPassword, ...(options.headers || {}) }
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${googleCredential}`,
+      ...(options.headers || {})
+    }
   });
   const data = await response.json();
   if (!response.ok) throw new Error(data.error || "Terjadi kesalahan.");
   return data;
 }
-$("login").addEventListener("click", async () => {
-  adminPassword = $("password").value;
-  try {
-    await loadGuests();
-    $("login-panel").classList.add("hidden");
-    $("dashboard").classList.remove("hidden");
-  } catch (error) {
-    $("login-message").textContent = error.message;
-  }
-});
-$("password").addEventListener("keydown", (event) => { if (event.key === "Enter") $("login").click(); });
 
 async function loadGuests() {
   const data = await api("/api/guests");
@@ -46,6 +89,7 @@ async function loadGuests() {
     action.append(copy, del); tr.append(name, linkCell, rsvp, action); body.append(tr);
   });
 }
+
 $("generate").addEventListener("click", async () => {
   const name = $("guest-input").value.trim();
   if (!name) { $("dashboard-message").textContent = "Masukkan nama tamu terlebih dahulu."; return; }
@@ -58,6 +102,7 @@ $("generate").addEventListener("click", async () => {
     await loadGuests();
   } catch (error) { $("dashboard-message").textContent = error.message; }
 });
+
 $("copy-link").addEventListener("click", async () => {
   await navigator.clipboard.writeText($("generated-url").value);
   $("copy-link").textContent = "Tersalin!";
@@ -66,4 +111,11 @@ $("copy-link").addEventListener("click", async () => {
 $("refresh").addEventListener("click", async () => {
   try { await loadGuests(); $("dashboard-message").textContent = ""; }
   catch (error) { $("dashboard-message").textContent = error.message; }
+});
+$("logout").addEventListener("click", () => {
+  googleCredential = "";
+  googleEmail = "";
+  $("dashboard").classList.add("hidden");
+  $("login-panel").classList.remove("hidden");
+  $("login-message").textContent = "Kamu sudah keluar. Silakan login kembali.";
 });

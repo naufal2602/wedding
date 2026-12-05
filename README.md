@@ -1,49 +1,58 @@
-# Wedding Invitation + Redis + Generate Link
+# Wedding Invitation + Upstash Redis + Google Admin Login
 
-Versi ini menambahkan backend API, Redis database, dashboard admin, link personal bertoken acak, dan penyimpanan RSVP.
+## Fitur
+- Halaman undangan personal menggunakan token tamu.
+- Dashboard admin di `/admin.html`.
+- Login admin menggunakan Google Identity Services.
+- Hanya akun `c30109220094@aeu.edu.my` yang diizinkan.
+- Generate/copy/hapus link tamu.
+- RSVP tersimpan di Upstash Redis.
 
-## Arsitektur
-- Frontend: HTML, CSS, JavaScript (website undangan dan admin).
-- Backend: Vercel Serverless Functions (Node.js).
-- Database: Upstash Redis.
-- Hosting: Vercel.
+## 1. Siapkan Upstash Redis
+Buat Redis database di https://console.upstash.com/ dan salin:
+- REST URL
+- REST Token
 
-## Setup Upstash Redis
-1. Buat database Redis di https://console.upstash.com/.
-2. Buka database → Details / REST API.
-3. Salin REST URL dan REST Token.
+## 2. Buat Google OAuth Client ID
+1. Buka https://console.cloud.google.com/.
+2. Buat atau pilih Google Cloud project.
+3. Buka Google Auth Platform / OAuth consent screen dan lengkapi konfigurasi aplikasi.
+4. Pada Audience/Test users (jika aplikasi masih Testing), tambahkan `c30109220094@aeu.edu.my` sebagai test user. Jika akun berada di Google Workspace, kebijakan organisasi juga dapat memengaruhi login.
+5. Buat OAuth Client ID dengan tipe **Web application**.
+6. Pada Authorized JavaScript origins, tambahkan origin website Vercel, misalnya `https://nama-project.vercel.app` (tanpa path).
+7. Jika memakai domain sendiri, tambahkan juga origin domain sendiri.
+8. Salin Client ID yang berakhiran `.apps.googleusercontent.com`.
 
-## Environment Variables di Vercel
-Tambahkan di Project Settings → Environment Variables:
-- `UPSTASH_REDIS_REST_URL` = REST URL dari Upstash.
-- `UPSTASH_REDIS_REST_TOKEN` = REST Token dari Upstash.
-- `ADMIN_PASSWORD` = password dashboard admin yang kuat.
-- `SITE_URL` = URL website, contoh `https://nama-project.vercel.app` (tanpa slash di akhir).
+Di `admin.html`, ganti:
+`PASTE_GOOGLE_OAUTH_CLIENT_ID_HERE`
+dengan Client ID yang didapat. Client ID bukan rahasia; jangan menaruh Client Secret di frontend.
 
-Redeploy setelah menambahkan environment variables.
+## 3. Environment Variables di Vercel
+Project → Settings → Environment Variables, tambahkan:
+- `UPSTASH_REDIS_REST_URL` = REST URL Upstash
+- `UPSTASH_REDIS_REST_TOKEN` = REST Token Upstash
+- `GOOGLE_CLIENT_ID` = OAuth Web Client ID yang sama dengan di admin.html
+- `ADMIN_EMAIL` = `c30109220094@aeu.edu.my`
+- `SITE_URL` = URL deployment, misalnya `https://nama-project.vercel.app`
 
-## Deploy
-1. Upload semua isi folder ini ke repository GitHub.
-2. Import repository ke Vercel.
-3. Framework Preset: Other.
-4. Build Command: kosongkan; Output Directory: `.`.
-5. Tambahkan environment variables di atas, lalu deploy.
+Redeploy setelah menyimpan environment variables.
 
-## Menggunakan dashboard
-Buka `https://domainkamu.vercel.app/admin.html`.
-Masukkan `ADMIN_PASSWORD`.
-Isi nama tamu lalu klik **Generate Link**. Link bisa disalin, dibuka, dan dikirim ke tamu.
-Setiap tamu memiliki token acak yang disimpan di Redis. Nama tidak diekspos di URL.
+## 4. Deploy
+Upload seluruh isi folder project ke root repository GitHub, lalu import/redeploy di Vercel. Pastikan folder `api/` berada sejajar dengan `index.html`.
 
-## RSVP
-Tamu membuka link personal dan mengonfirmasi kehadiran. Status RSVP dan jumlah tamu disimpan di Redis dan tampil di dashboard admin.
+## 5. Login admin
+Buka `https://domainkamu.vercel.app/admin.html`, lalu login dengan Google `c30109220094@aeu.edu.my`. Akun Google lain ditolak oleh backend. Pembatasan email dilakukan di server setelah verifikasi ID token Google, bukan hanya pemeriksaan di browser.
 
-## Catatan konfigurasi
-- Ubah nama pasangan, tanggal, detail acara, foto, dan teks di `index.html`.
-- Ubah tanggal countdown di `script.js`.
-- Ganti `WHATSAPP_NUMBER` tidak lagi diperlukan untuk RSVP versi Redis.
-- Tambahkan foto ke `assets/`: `hero.jpg`, `gallery-1.jpg`, `gallery-2.jpg`, `gallery-3.jpg`.
-- Musik opsional: `assets/music.mp3`.
+## 6. Link tamu
+Admin masukkan nama tamu → Generate Link → Copy. Link berbentuk `/?to=<token-acak>`. Nama tamu dan RSVP disimpan di Redis.
 
-## Catatan keamanan
-Dashboard admin memakai password melalui header API. Jangan memasukkan password admin ke file frontend atau repository. Gunakan password kuat dan jangan membagikan URL `/admin.html` beserta password ke tamu.
+## Catatan
+- Jangan memasukkan Google Client Secret, Redis REST Token, atau rahasia lain ke file frontend atau GitHub.
+- `GOOGLE_CLIENT_ID` di Vercel harus sama persis dengan Client ID di `admin.html`.
+- Jika OAuth consent screen masih Testing, akun admin harus ditambahkan sebagai test user.
+- Jika pernah menggunakan versi password admin, hapus `ADMIN_PASSWORD` dari Vercel karena versi Google login ini tidak menggunakannya.
+- Foto: tambahkan `assets/hero.jpg`, `gallery-1.jpg`, `gallery-2.jpg`, `gallery-3.jpg`; musik opsional `assets/music.mp3`.
+
+
+## Tombol Admin di landing page
+Landing page publik menampilkan tombol **Admin** di pojok kanan atas. Tombol tersebut membuka `admin.html`, yang meminta login Google. Hanya `c30109220094@aeu.edu.my` yang diterima; akun Google lain akan melihat pesan akses ditolak. Pemeriksaan email dilakukan kembali oleh backend saat mengakses endpoint admin.

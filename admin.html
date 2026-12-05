@@ -3,17 +3,18 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Admin Undangan Wedding</title><link rel="stylesheet" href="admin.css">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
 <main class="wrap">
-  <header><p class="eyebrow">WEDDING MANAGEMENT</p><h1>Dashboard Tamu</h1><p>Generate dan kelola link undangan personal.</p></header>
+  <header><p class="eyebrow">WEDDING MANAGEMENT</p><h1>Dashboard Tamu</h1><p>Login khusus admin menggunakan akun Google yang diizinkan.</p></header>
   <section class="panel" id="login-panel">
-    <label for="password">Password admin</label>
-    <input id="password" type="password" placeholder="Masukkan password admin">
-    <button id="login">Masuk Dashboard</button>
-    <p class="message" id="login-message"></p>
+    <p class="allowed-email">Akun admin: <strong>c30109220094@aeu.edu.my</strong></p>
+    <div id="google-button"></div>
+    <p class="message" id="login-message">Silakan login dengan akun Google admin tersebut.</p>
   </section>
   <section class="panel hidden" id="dashboard">
+    <div class="signed-in-row"><span id="signed-in-email"></span><button class="secondary" id="logout">Keluar</button></div>
     <div class="create-row">
       <div><label for="guest-input">Nama tamu</label><input id="guest-input" maxlength="100" placeholder="Contoh: Amri"></div>
       <button id="generate">Generate Link</button>
@@ -27,5 +28,6 @@
     <p class="message" id="dashboard-message"></p>
   </section>
 </main>
+<script>window.GOOGLE_CLIENT_ID = "PASTE_GOOGLE_OAUTH_CLIENT_ID_HERE";</script>
 <script src="admin.js"></script>
 </body></html>
