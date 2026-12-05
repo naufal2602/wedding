@@ -1,98 +1,18 @@
-const $ = (id) => document.getElementById(id);
-
-async function api(path, options = {}) {
-  const response = await fetch(path, {
-    ...options,
-    credentials: "same-origin",
-    headers: { "Content-Type": "application/json", ...(options.headers || {}) }
-  });
-  const data = await response.json();
-  if (!response.ok) throw new Error(data.error || "Terjadi kesalahan.");
-  return data;
-}
-
-async function loadGuests() {
-  const data = await api("/api/guests");
-  const body = $("guest-list");
-  body.replaceChildren();
-  data.guests.sort((a,b) => b.created_at.localeCompare(a.created_at)).forEach((guest) => {
-    const tr = document.createElement("tr");
-    const name = document.createElement("td"); name.textContent = guest.name;
-    const linkCell = document.createElement("td");
-    const link = document.createElement("a");
-    link.href = `${location.origin}/?to=${encodeURIComponent(guest.token)}`;
-    link.textContent = link.href; link.target = "_blank"; link.rel = "noopener";
-    linkCell.append(link);
-    const rsvp = document.createElement("td"); rsvp.textContent = guest.rsvp === "pending" ? "Belum konfirmasi" : `${guest.rsvp} (${guest.attendance_count || 0})`;
-    const action = document.createElement("td");
-    const copy = document.createElement("button"); copy.className = "small-button"; copy.textContent = "Copy";
-    copy.addEventListener("click", () => navigator.clipboard.writeText(link.href));
-    const del = document.createElement("button"); del.className = "small-button delete"; del.textContent = "Hapus";
-    del.addEventListener("click", async () => {
-      if (!confirm(`Hapus link untuk ${guest.name}?`)) return;
-      try { await api(`/api/guests/${guest.token}`, { method: "DELETE" }); await loadGuests(); }
-      catch (error) { $("dashboard-message").textContent = error.message; }
-    });
-    action.append(copy, del); tr.append(name, linkCell, rsvp, action); body.append(tr);
-  });
-}
-
-function showDashboard(user) {
-  $("login-panel").classList.add("hidden");
-  $("dashboard").classList.remove("hidden");
-  $("signed-in-email").textContent = `Login sebagai ${user.email}`;
-}
-
-async function initializeAdmin() {
-  const params = new URLSearchParams(location.search);
-  const loginStatus = params.get("login");
-  const messages = {
-    denied: "Akses ditolak. Gunakan akun c30109220094@aeu.edu.my.",
-    cancelled: "Login dibatalkan. Silakan coba kembali.",
-    invalid_state: "Permintaan login tidak valid. Silakan coba kembali.",
-    expired_state: "Sesi login kedaluwarsa. Silakan coba kembali.",
-    missing_token: "Google tidak mengirim token identitas. Silakan coba kembali.",
-    failed: "Login Google gagal. Periksa konfigurasi OAuth dan Environment Variables Vercel."
-  };
-  if (loginStatus && messages[loginStatus]) $("login-message").textContent = messages[loginStatus];
-  if (loginStatus) history.replaceState({}, "", location.pathname);
-
-  try {
-    const user = await api("/api/auth/me");
-    showDashboard(user);
-    await loadGuests();
-  } catch {
-    // Belum login: biarkan panel login tampil.
-  }
-}
-
-$("generate").addEventListener("click", async () => {
-  const name = $("guest-input").value.trim();
-  if (!name) { $("dashboard-message").textContent = "Masukkan nama tamu terlebih dahulu."; return; }
-  try {
-    const data = await api("/api/guests", { method: "POST", body: JSON.stringify({ name }) });
-    $("generated-url").value = data.url;
-    $("generated").classList.remove("hidden");
-    $("guest-input").value = "";
-    $("dashboard-message").textContent = "";
-    await loadGuests();
-  } catch (error) { $("dashboard-message").textContent = error.message; }
-});
-
-$("copy-link").addEventListener("click", async () => {
-  await navigator.clipboard.writeText($("generated-url").value);
-  $("copy-link").textContent = "Tersalin!";
-  setTimeout(() => $("copy-link").textContent = "Copy", 1500);
-});
-$("refresh").addEventListener("click", async () => {
-  try { await loadGuests(); $("dashboard-message").textContent = ""; }
-  catch (error) { $("dashboard-message").textContent = error.message; }
-});
-$("logout").addEventListener("click", async () => {
-  try { await api("/api/auth/logout", { method: "POST" }); } catch { /* continue to reset view */ }
-  $("dashboard").classList.add("hidden");
-  $("login-panel").classList.remove("hidden");
-  $("login-message").textContent = "Kamu sudah keluar. Silakan login kembali.";
-});
-
-initializeAdmin();
+const $ = id => document.getElementById(id);
+const form = $("settings-form");
+async function api(path, options={}) { const r=await fetch(path,{...options,credentials:"same-origin",headers:{"Content-Type":"application/json",...(options.headers||{})}}); const d=await r.json().catch(()=>({error:"Respons server tidak valid."})); if(!r.ok) throw new Error(d.error||"Terjadi kesalahan."); return d; }
+function setMessage(id,msg,isError=false){const el=$(id);el.textContent=msg;el.style.color=isError?"#a33":"#39734b";}
+function formData(){return Object.fromEntries([...form.elements].filter(e=>e.name).map(e=>[e.name,e.value]));}
+function fillForm(s){for(const [k,v] of Object.entries(s)){const el=form.elements.namedItem(k);if(el)el.value=v??"";}}
+async function loadSettings(){const d=await api("/api/settings");fillForm(d.settings);}
+async function loadGuests(){const d=await api("/api/guests");const body=$("guest-list");body.replaceChildren();d.guests.sort((a,b)=>(b.created_at||"").localeCompare(a.created_at||"")).forEach(g=>{const tr=document.createElement("tr"),n=document.createElement("td"),l=document.createElement("td"),r=document.createElement("td"),a=document.createElement("td"),link=document.createElement("a");n.textContent=g.name;link.href=`${location.origin}/?to=${encodeURIComponent(g.token)}`;link.textContent=link.href;link.target="_blank";link.rel="noopener";l.append(link);r.textContent=g.rsvp==="pending"?"Belum konfirmasi":`${g.rsvp} (${g.attendance_count||0})`;const cp=document.createElement("button");cp.className="small-button";cp.textContent="Copy";cp.onclick=()=>navigator.clipboard.writeText(link.href);const del=document.createElement("button");del.className="small-button delete";del.textContent="Hapus";del.onclick=async()=>{if(confirm(`Hapus link untuk ${g.name}?`)){try{await api(`/api/guests/${g.token}`,{method:"DELETE"});await loadGuests();}catch(e){setMessage("dashboard-message",e.message,true);}}};a.append(cp,del);tr.append(n,l,r,a);body.append(tr);});}
+function showDashboard(user){$("login-panel").classList.add("hidden");$("dashboard").classList.remove("hidden");$("signed-in-email").textContent=`Login sebagai ${user.email}`;}
+async function initialize(){const p=new URLSearchParams(location.search),status=p.get("login"),messages={denied:"Akses ditolak. Akun Google ini tidak terdaftar sebagai admin.",cancelled:"Login dibatalkan.",invalid_state:"State OAuth tidak valid. Coba login kembali.",expired_state:"Sesi OAuth kedaluwarsa. Coba login kembali.",missing_token:"Google tidak mengirim token identitas.",failed:"Login Google gagal. Periksa konfigurasi OAuth dan Redis di Vercel."};if(status)setMessage("login-message",messages[status]||"Status login tidak diketahui.",true);if(status)history.replaceState({},"",location.pathname);try{const user=await api("/api/auth/me");showDashboard(user);await Promise.all([loadSettings(),loadGuests()]);}catch(e){if(status)setMessage("login-message",`${messages[status]||"Login gagal."} ${e.message}`,true);}}
+form.addEventListener("submit",async e=>{e.preventDefault();const b=$("save-settings");b.disabled=true;b.textContent="Menyimpan...";try{await api("/api/settings",{method:"PUT",body:JSON.stringify(formData())});setMessage("settings-message","Perubahan berhasil disimpan.");}catch(err){setMessage("settings-message",err.message,true);}finally{b.disabled=false;b.textContent="Simpan Perubahan";}});
+document.querySelectorAll(".tabs .tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tabs .tab").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll("[data-panel]").forEach(p=>p.classList.toggle("hidden",p.dataset.panel!==b.dataset.tab));}));
+async function uploadFile(file,field){const sign=await api("/api/cloudinary-signature",{method:"POST",body:"{}"});const fd=new FormData();fd.append("file",file);fd.append("api_key",sign.apiKey);fd.append("timestamp",sign.timestamp);fd.append("folder",sign.folder);fd.append("signature",sign.signature);const response=await fetch(`https://api.cloudinary.com/v1_1/${sign.cloudName}/auto/upload`,{method:"POST",body:fd});const result=await response.json();if(!response.ok)throw new Error(result.error?.message||"Upload gagal.");form.elements.namedItem(field).value=result.secure_url;setMessage("settings-message",`Upload ${file.name} berhasil. Klik Simpan Perubahan untuk menerapkan.`);}
+document.querySelectorAll("input[type=file][data-upload]").forEach(input=>input.addEventListener("change",async()=>{const file=input.files?.[0];if(!file)return;try{await uploadFile(file,input.dataset.upload);}catch(e){setMessage("settings-message",e.message,true);}finally{input.value="";}}));
+$("generate").addEventListener("click",async()=>{const name=$("guest-input").value.trim();if(!name)return setMessage("dashboard-message","Masukkan nama tamu.",true);try{const d=await api("/api/guests",{method:"POST",body:JSON.stringify({name})});$("generated-url").value=d.url;$("generated").classList.remove("hidden");$("guest-input").value="";await loadGuests();}catch(e){setMessage("dashboard-message",e.message,true);}});
+$("copy-link").addEventListener("click",()=>navigator.clipboard.writeText($("generated-url").value));$("refresh").addEventListener("click",async()=>{try{await loadGuests();setMessage("dashboard-message","Daftar tamu diperbarui.");}catch(e){setMessage("dashboard-message",e.message,true);}});
+$("logout").addEventListener("click",async()=>{try{await api("/api/auth/logout",{method:"POST"});}catch{}location.href="/admin.html";});
+initialize();

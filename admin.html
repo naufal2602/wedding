@@ -1,31 +1,19 @@
-<!doctype html>
-<html lang="id">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Admin Undangan Wedding</title><link rel="stylesheet" href="admin.css">
-</head>
-<body>
-<main class="wrap">
-  <header><p class="eyebrow">WEDDING MANAGEMENT</p><h1>Dashboard Tamu</h1><p>Login khusus admin menggunakan akun Google yang diizinkan.</p></header>
-  <section class="panel" id="login-panel">
-    <p class="allowed-email">Akun admin: <strong>c30109220094@aeu.edu.my</strong></p>
-    <a class="google-login" href="/api/auth/start"><span class="google-mark">G</span>Sign in with Google</a>
-    <p class="message" id="login-message">Silakan login dengan akun Google admin tersebut.</p>
-  </section>
-  <section class="panel hidden" id="dashboard">
-    <div class="signed-in-row"><span id="signed-in-email"></span><button class="secondary" id="logout">Keluar</button></div>
-    <div class="create-row">
-      <div><label for="guest-input">Nama tamu</label><input id="guest-input" maxlength="100" placeholder="Contoh: Amri"></div>
-      <button id="generate">Generate Link</button>
-    </div>
-    <div class="generated hidden" id="generated">
-      <strong>Link berhasil dibuat</strong>
-      <div class="link-row"><input id="generated-url" readonly><button id="copy-link">Copy</button></div>
-    </div>
-    <div class="list-head"><h2>Daftar Tamu</h2><button class="secondary" id="refresh">Refresh</button></div>
-    <div class="table-wrap"><table><thead><tr><th>Nama</th><th>Link</th><th>RSVP</th><th>Aksi</th></tr></thead><tbody id="guest-list"></tbody></table></div>
-    <p class="message" id="dashboard-message"></p>
-  </section>
-</main>
-<script src="admin.js"></script>
-</body></html>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wedding Admin CMS</title><link rel="stylesheet" href="admin.css"></head><body>
+<main class="wrap"><header><p class="eyebrow">WEDDING MANAGEMENT</p><h1>Dashboard Admin</h1><p>Kelola konten undangan, media, tautan, tamu, dan RSVP.</p></header>
+<section class="panel" id="login-panel"><p class="allowed-email">Login hanya untuk akun Google admin yang diizinkan.</p><a class="google-login" href="/api/auth/start"><span class="google-mark">G</span>Sign in with Google</a><p class="message" id="login-message">Silakan login dengan akun Google admin.</p></section>
+<section class="panel hidden" id="dashboard"><div class="signed-in-row"><span id="signed-in-email"></span><button class="secondary" id="logout">Keluar</button></div>
+<nav class="tabs"><button class="tab active" data-tab="content">Konten Wedding</button><button class="tab" data-tab="media">Foto & Musik</button><button class="tab" data-tab="links">Link & Acara</button><button class="tab" data-tab="guests">Tamu & RSVP</button></nav>
+<form id="settings-form">
+<section class="tab-panel" data-panel="content"><h2>Informasi Pasangan</h2><div class="form-grid">
+<div><label>Nama mempelai wanita</label><input name="bride_name" required></div><div><label>Nama mempelai pria</label><input name="groom_name" required></div><div><label>Tanggal pernikahan</label><input name="wedding_date" type="date"></div><div><label>Nama orang tua mempelai wanita</label><input name="bride_parents"></div><div><label>Nama orang tua mempelai pria</label><input name="groom_parents"></div></div>
+<h2>Teks Undangan</h2><label>Kalimat pembuka</label><textarea name="intro" rows="3"></textarea><label>Kisah pasangan</label><textarea name="story" rows="3"></textarea></section>
+<section class="tab-panel hidden" data-panel="media"><h2>Foto Undangan</h2><p class="muted">Upload membutuhkan konfigurasi Cloudinary. Kamu juga bisa menempel URL gambar langsung.</p>
+<div class="media-field"><label>Foto utama / hero</label><input name="hero_image" placeholder="https://..."><input type="file" accept="image/*" data-upload="hero_image"></div>
+<div class="media-field"><label>Foto galeri 1</label><input name="gallery_1" placeholder="https://..."><input type="file" accept="image/*" data-upload="gallery_1"></div>
+<div class="media-field"><label>Foto galeri 2</label><input name="gallery_2" placeholder="https://..."><input type="file" accept="image/*" data-upload="gallery_2"></div>
+<div class="media-field"><label>Foto galeri 3</label><input name="gallery_3" placeholder="https://..."><input type="file" accept="image/*" data-upload="gallery_3"></div>
+<h2>Musik Latar</h2><label>URL file MP3</label><input name="music_url" placeholder="https://.../music.mp3"><input type="file" accept="audio/mpeg,audio/mp3,audio/*" data-upload="music_url"></section>
+<section class="tab-panel hidden" data-panel="links"><h2>Detail Acara</h2><div class="form-grid"><div><label>Waktu akad</label><input name="akad_time"></div><div><label>Waktu resepsi</label><input name="reception_time"></div><div class="wide"><label>Nama gedung / lokasi</label><input name="venue"></div><div class="wide"><label>Alamat lengkap</label><input name="address"></div><div class="wide"><label>Link Google Maps</label><input name="map_url" type="url"></div><div><label>Nomor WhatsApp (format 628...)</label><input name="whatsapp"></div><div><label>Link Instagram</label><input name="instagram" type="url"></div></div></section>
+<div class="save-row"><button type="submit" id="save-settings">Simpan Perubahan</button><span id="settings-message" class="message"></span></div></form>
+<section class="tab-panel hidden" data-panel="guests"><div class="create-row"><div><label for="guest-input">Nama tamu</label><input id="guest-input" maxlength="100" placeholder="Contoh: Amri"></div><button id="generate" type="button">Generate Link</button></div><div class="generated hidden" id="generated"><strong>Link berhasil dibuat</strong><div class="link-row"><input id="generated-url" readonly><button id="copy-link" type="button">Copy</button></div></div><div class="list-head"><h2>Daftar Tamu & RSVP</h2><button class="secondary" id="refresh" type="button">Refresh</button></div><div class="table-wrap"><table><thead><tr><th>Nama</th><th>Link</th><th>RSVP</th><th>Aksi</th></tr></thead><tbody id="guest-list"></tbody></table></div><p class="message" id="dashboard-message"></p></section>
+</section></main><script src="admin.js"></script></body></html>
