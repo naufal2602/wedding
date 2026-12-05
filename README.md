@@ -23,9 +23,10 @@ Buat Redis database di https://console.upstash.com/ dan salin:
 7. Jika memakai domain sendiri, tambahkan juga origin domain sendiri.
 8. Salin Client ID yang berakhiran `.apps.googleusercontent.com`.
 
-Di `admin.html`, ganti:
-`PASTE_GOOGLE_OAUTH_CLIENT_ID_HERE`
-dengan Client ID yang didapat. Client ID bukan rahasia; jangan menaruh Client Secret di frontend.
+Client ID yang kamu berikan sudah dipasang di `admin.html`:
+`524507112622-s1ndd67tgf9jfgoev5onm052anch5t9k.apps.googleusercontent.com`
+
+Pastikan nilai `GOOGLE_CLIENT_ID` di Vercel sama persis. Client ID bukan rahasia; jangan menaruh Client Secret di frontend.
 
 ## 3. Environment Variables di Vercel
 Project → Settings → Environment Variables, tambahkan:
@@ -56,3 +57,6 @@ Admin masukkan nama tamu → Generate Link → Copy. Link berbentuk `/?to=<token
 
 ## Tombol Admin di landing page
 Landing page publik menampilkan tombol **Admin** di pojok kanan atas. Tombol tersebut membuka `admin.html`, yang meminta login Google. Hanya `c30109220094@aeu.edu.my` yang diterima; akun Google lain akan melihat pesan akses ditolak. Pemeriksaan email dilakukan kembali oleh backend saat mengakses endpoint admin.
+
+## Konfigurasi Vercel
+File `vercel.json` sengaja hanya berisi `{}` agar Vercel mendeteksi runtime Node.js secara otomatis. Jangan menambahkan `runtime: nodejs20.x` pada konfigurasi `functions`; format tersebut menyebabkan error `invalid_function_runtime`.
