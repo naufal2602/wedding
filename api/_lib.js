@@ -1,7 +1,21 @@
 import { Redis } from "@upstash/redis";
 import { randomBytes } from "node:crypto";
 
-export const redis = Redis.fromEnv();
+// Initialize Redis lazily inside the request, not while Vercel imports the
+// function module. This prevents a missing/misconfigured env var from causing
+// an opaque FUNCTION_INVOCATION_FAILED before the handler can return an error.
+let redisClient;
+function getRedisClient() {
+  if (!redisClient) redisClient = Redis.fromEnv();
+  return redisClient;
+}
+export const redis = new Proxy({}, {
+  get(_target, property) {
+    const client = getRedisClient();
+    const value = client[property];
+    return typeof value === "function" ? value.bind(client) : value;
+  }
+});
 
 export function send(res, status, data) {
   res.status(status).json(data);
