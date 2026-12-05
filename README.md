@@ -1,62 +1,55 @@
-# Wedding Invitation + Upstash Redis + Google Admin Login
+# Wedding Invitation + Upstash Redis + Google OAuth Admin
 
 ## Fitur
 - Halaman undangan personal menggunakan token tamu.
 - Dashboard admin di `/admin.html`.
-- Login admin menggunakan Google Identity Services.
-- Hanya akun `c30109220094@aeu.edu.my` yang diizinkan.
-- Generate/copy/hapus link tamu.
-- RSVP tersimpan di Upstash Redis.
+- Login Google menggunakan OAuth 2.0 Authorization Code Flow di backend.
+- Hanya email `c30109220094@aeu.edu.my` yang diizinkan.
+- Session admin disimpan di Upstash Redis dan dikirim melalui cookie HttpOnly, Secure, SameSite=Lax.
+- Generate/copy/hapus link tamu dan membaca RSVP.
 
 ## 1. Siapkan Upstash Redis
-Buat Redis database di https://console.upstash.com/ dan salin:
-- REST URL
-- REST Token
+Buat Redis database di https://console.upstash.com/ dan salin REST URL serta REST Token.
 
-## 2. Buat Google OAuth Client ID
-1. Buka https://console.cloud.google.com/.
-2. Buat atau pilih Google Cloud project.
-3. Buka Google Auth Platform / OAuth consent screen dan lengkapi konfigurasi aplikasi.
-4. Pada Audience/Test users (jika aplikasi masih Testing), tambahkan `c30109220094@aeu.edu.my` sebagai test user. Jika akun berada di Google Workspace, kebijakan organisasi juga dapat memengaruhi login.
-5. Buat OAuth Client ID dengan tipe **Web application**.
-6. Pada Authorized JavaScript origins, tambahkan origin website Vercel, misalnya `https://nama-project.vercel.app` (tanpa path).
-7. Jika memakai domain sendiri, tambahkan juga origin domain sendiri.
-8. Salin Client ID yang berakhiran `.apps.googleusercontent.com`.
+## 2. Konfigurasi Google OAuth
+1. Buka https://console.cloud.google.com/auth/clients dan pilih project Google Cloud yang benar.
+2. Buka OAuth Client bertipe **Web application** yang digunakan website.
+3. Pastikan Authorized redirect URIs berisi URL callback yang persis sama dengan `SITE_URL` di Vercel, ditambah `/api/auth/callback`.
+   Contoh untuk domain saat ini:
+   `https://wedding-nnvvt02im-naufal2602.vercel.app/api/auth/callback`
+4. Authorized JavaScript origins tidak digunakan oleh flow server-side ini. Boleh tetap menyimpan origin yang sudah pernah ditambahkan.
+5. Pada bagian Client secrets, buat secret baru jika secret lama tidak dapat ditampilkan lagi. Salin secret saat dibuat dan simpan dengan aman.
+6. Pastikan OAuth Audience / User type mengizinkan akun admin. Jika aplikasi External berstatus Testing, tambahkan email admin sebagai Test User. Jika Internal, akun admin harus berada dalam organisasi Workspace tersebut.
 
-Client ID yang kamu berikan sudah dipasang di `admin.html`:
-`524507112622-s1ndd67tgf9jfgoev5onm052anch5t9k.apps.googleusercontent.com`
-
-Pastikan nilai `GOOGLE_CLIENT_ID` di Vercel sama persis. Client ID bukan rahasia; jangan menaruh Client Secret di frontend.
+**Penting:** Redirect URI harus sama persis, termasuk `https`, domain, dan path `/api/auth/callback`. Jangan menambahkan slash di akhir.
 
 ## 3. Environment Variables di Vercel
-Project → Settings → Environment Variables, tambahkan:
+Project → Settings → Environment Variables. Tambahkan atau perbarui untuk Production:
+
 - `UPSTASH_REDIS_REST_URL` = REST URL Upstash
 - `UPSTASH_REDIS_REST_TOKEN` = REST Token Upstash
-- `GOOGLE_CLIENT_ID` = OAuth Web Client ID yang sama dengan di admin.html
+- `GOOGLE_CLIENT_ID` = OAuth Web Client ID
+- `GOOGLE_CLIENT_SECRET` = Client Secret yang baru dibuat di Google Cloud
 - `ADMIN_EMAIL` = `c30109220094@aeu.edu.my`
-- `SITE_URL` = URL deployment, misalnya `https://nama-project.vercel.app`
+- `SITE_URL` = domain utama Vercel, tanpa slash di akhir. Contoh: `https://wedding-nnvvt02im-naufal2602.vercel.app`
 
-Redeploy setelah menyimpan environment variables.
+Jangan pernah memasukkan `GOOGLE_CLIENT_SECRET` ke HTML, JavaScript frontend, atau repository GitHub. Secret hanya disimpan di Environment Variables Vercel.
+
+Setelah mengubah Environment Variables, lakukan Redeploy.
 
 ## 4. Deploy
-Upload seluruh isi folder project ke root repository GitHub, lalu import/redeploy di Vercel. Pastikan folder `api/` berada sejajar dengan `index.html`.
+Upload seluruh isi folder project ke root repository GitHub, lalu deploy/redeploy di Vercel. Pastikan folder `api/` berada sejajar dengan `index.html`.
 
 ## 5. Login admin
-Buka `https://domainkamu.vercel.app/admin.html`, lalu login dengan Google `c30109220094@aeu.edu.my`. Akun Google lain ditolak oleh backend. Pembatasan email dilakukan di server setelah verifikasi ID token Google, bukan hanya pemeriksaan di browser.
+Buka `https://domainkamu.vercel.app/admin.html`, lalu klik **Sign in with Google**. Backend akan menerima authorization code di `/api/auth/callback`, menukarnya menggunakan Client ID + Client Secret, memverifikasi email, lalu membuat session cookie.
+
+Hanya `c30109220094@aeu.edu.my` yang dapat login. Akun lain akan ditolak oleh backend.
 
 ## 6. Link tamu
 Admin masukkan nama tamu → Generate Link → Copy. Link berbentuk `/?to=<token-acak>`. Nama tamu dan RSVP disimpan di Redis.
 
-## Catatan
-- Jangan memasukkan Google Client Secret, Redis REST Token, atau rahasia lain ke file frontend atau GitHub.
-- `GOOGLE_CLIENT_ID` di Vercel harus sama persis dengan Client ID di `admin.html`.
-- Jika OAuth consent screen masih Testing, akun admin harus ditambahkan sebagai test user.
-- Jika pernah menggunakan versi password admin, hapus `ADMIN_PASSWORD` dari Vercel karena versi Google login ini tidak menggunakannya.
-- Foto: tambahkan `assets/hero.jpg`, `gallery-1.jpg`, `gallery-2.jpg`, `gallery-3.jpg`; musik opsional `assets/music.mp3`.
-
-
-## Tombol Admin di landing page
-Landing page publik menampilkan tombol **Admin** di pojok kanan atas. Tombol tersebut membuka `admin.html`, yang meminta login Google. Hanya `c30109220094@aeu.edu.my` yang diterima; akun Google lain akan melihat pesan akses ditolak. Pemeriksaan email dilakukan kembali oleh backend saat mengakses endpoint admin.
-
-## Konfigurasi Vercel
-File `vercel.json` sengaja hanya berisi `{}` agar Vercel mendeteksi runtime Node.js secara otomatis. Jangan menambahkan `runtime: nodejs20.x` pada konfigurasi `functions`; format tersebut menyebabkan error `invalid_function_runtime`.
+## Catatan keamanan
+- Jangan commit Client Secret atau Upstash REST Token ke GitHub.
+- Cookie session bersifat HttpOnly, Secure, dan SameSite=Lax.
+- Session aktif selama 7 hari; logout menghapus session dari Redis dan cookie browser.
+- `SITE_URL` harus menunjuk ke domain yang digunakan untuk membuka website. Gunakan domain production Vercel yang stabil jika tersedia, bukan preview deployment yang berubah setiap deploy.

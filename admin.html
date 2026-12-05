@@ -3,14 +3,13 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Admin Undangan Wedding</title><link rel="stylesheet" href="admin.css">
-<script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
 <main class="wrap">
   <header><p class="eyebrow">WEDDING MANAGEMENT</p><h1>Dashboard Tamu</h1><p>Login khusus admin menggunakan akun Google yang diizinkan.</p></header>
   <section class="panel" id="login-panel">
     <p class="allowed-email">Akun admin: <strong>c30109220094@aeu.edu.my</strong></p>
-    <div id="google-button"></div>
+    <a class="google-login" href="/api/auth/start"><span class="google-mark">G</span>Sign in with Google</a>
     <p class="message" id="login-message">Silakan login dengan akun Google admin tersebut.</p>
   </section>
   <section class="panel hidden" id="dashboard">
@@ -28,6 +27,5 @@
     <p class="message" id="dashboard-message"></p>
   </section>
 </main>
-<script>window.GOOGLE_CLIENT_ID = "524507112622-s1ndd67tgf9jfgoev5onm052anch5t9k.apps.googleusercontent.com";</script>
 <script src="admin.js"></script>
 </body></html>

@@ -1,63 +1,10 @@
-let googleCredential = "";
-let googleEmail = "";
 const $ = (id) => document.getElementById(id);
-
-function googleLoginCallback(response) {
-  googleCredential = response.credential;
-  try {
-    const payloadPart = googleCredential.split(".")[1];
-    const payload = JSON.parse(atob(payloadPart.replace(/-/g, "+").replace(/_/g, "/")));
-    googleEmail = (payload.email || "").toLowerCase();
-  } catch {
-    $("login-message").textContent = "Tidak dapat membaca identitas Google. Silakan coba lagi.";
-    return;
-  }
-
-  if (googleEmail !== "c30109220094@aeu.edu.my") {
-    googleCredential = "";
-    $("login-message").textContent = "Akses ditolak. Gunakan akun c30109220094@aeu.edu.my.";
-    return;
-  }
-
-  loadGuests().then(() => {
-    $("login-panel").classList.add("hidden");
-    $("dashboard").classList.remove("hidden");
-    $("signed-in-email").textContent = `Login sebagai ${googleEmail}`;
-  }).catch((error) => {
-    googleCredential = "";
-    $("login-message").textContent = error.message;
-  });
-}
-
-window.addEventListener("load", () => {
-  const waitForGoogle = setInterval(() => {
-    if (window.google?.accounts?.id) {
-      clearInterval(waitForGoogle);
-      const clientId = window.GOOGLE_CLIENT_ID;
-      if (!clientId) {
-        $("login-message").textContent = "Konfigurasi Google Client ID belum dipasang. Tambahkan GOOGLE_CLIENT_ID dan isi Client ID pada admin.html.";
-        return;
-      }
-      google.accounts.id.initialize({
-        client_id: clientId,
-        callback: googleLoginCallback,
-        auto_select: false
-      });
-      google.accounts.id.renderButton($("google-button"), {
-        theme: "outline", size: "large", text: "signin_with", shape: "rectangular", width: 280
-      });
-    }
-  }, 100);
-});
 
 async function api(path, options = {}) {
   const response = await fetch(path, {
     ...options,
-    headers: {
-      "Content-Type": "application/json",
-      "Authorization": `Bearer ${googleCredential}`,
-      ...(options.headers || {})
-    }
+    credentials: "same-origin",
+    headers: { "Content-Type": "application/json", ...(options.headers || {}) }
   });
   const data = await response.json();
   if (!response.ok) throw new Error(data.error || "Terjadi kesalahan.");
@@ -90,6 +37,35 @@ async function loadGuests() {
   });
 }
 
+function showDashboard(user) {
+  $("login-panel").classList.add("hidden");
+  $("dashboard").classList.remove("hidden");
+  $("signed-in-email").textContent = `Login sebagai ${user.email}`;
+}
+
+async function initializeAdmin() {
+  const params = new URLSearchParams(location.search);
+  const loginStatus = params.get("login");
+  const messages = {
+    denied: "Akses ditolak. Gunakan akun c30109220094@aeu.edu.my.",
+    cancelled: "Login dibatalkan. Silakan coba kembali.",
+    invalid_state: "Permintaan login tidak valid. Silakan coba kembali.",
+    expired_state: "Sesi login kedaluwarsa. Silakan coba kembali.",
+    missing_token: "Google tidak mengirim token identitas. Silakan coba kembali.",
+    failed: "Login Google gagal. Periksa konfigurasi OAuth dan Environment Variables Vercel."
+  };
+  if (loginStatus && messages[loginStatus]) $("login-message").textContent = messages[loginStatus];
+  if (loginStatus) history.replaceState({}, "", location.pathname);
+
+  try {
+    const user = await api("/api/auth/me");
+    showDashboard(user);
+    await loadGuests();
+  } catch {
+    // Belum login: biarkan panel login tampil.
+  }
+}
+
 $("generate").addEventListener("click", async () => {
   const name = $("guest-input").value.trim();
   if (!name) { $("dashboard-message").textContent = "Masukkan nama tamu terlebih dahulu."; return; }
@@ -112,10 +88,11 @@ $("refresh").addEventListener("click", async () => {
   try { await loadGuests(); $("dashboard-message").textContent = ""; }
   catch (error) { $("dashboard-message").textContent = error.message; }
 });
-$("logout").addEventListener("click", () => {
-  googleCredential = "";
-  googleEmail = "";
+$("logout").addEventListener("click", async () => {
+  try { await api("/api/auth/logout", { method: "POST" }); } catch { /* continue to reset view */ }
   $("dashboard").classList.add("hidden");
   $("login-panel").classList.remove("hidden");
   $("login-message").textContent = "Kamu sudah keluar. Silakan login kembali.";
 });
+
+initializeAdmin();

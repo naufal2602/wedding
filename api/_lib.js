@@ -1,39 +1,58 @@
 import { Redis } from "@upstash/redis";
-import { OAuth2Client } from "google-auth-library";
+import { randomBytes } from "node:crypto";
 
 export const redis = Redis.fromEnv();
-const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
 export function send(res, status, data) {
   res.status(status).json(data);
 }
 
+export function siteUrl(req) {
+  return (process.env.SITE_URL || `${req.headers["x-forwarded-proto"] || "https"}://${req.headers.host}`).replace(/\/$/, "");
+}
+
+export function oauthConfig(req) {
+  const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET } = process.env;
+  if (!GOOGLE_CLIENT_ID || !GOOGLE_CLIENT_SECRET) {
+    throw new Error("GOOGLE_CLIENT_ID dan GOOGLE_CLIENT_SECRET belum diatur di Vercel.");
+  }
+  return {
+    clientId: GOOGLE_CLIENT_ID,
+    clientSecret: GOOGLE_CLIENT_SECRET,
+    redirectUri: `${siteUrl(req)}/api/auth/callback`
+  };
+}
+
+export function cookieValue(req, name) {
+  const cookieHeader = req.headers.cookie || "";
+  const part = cookieHeader.split(";").map(v => v.trim()).find(v => v.startsWith(`${name}=`));
+  return part ? decodeURIComponent(part.slice(name.length + 1)) : "";
+}
+
 export async function requireAdmin(req, res) {
-  const header = req.headers.authorization || "";
-  const match = header.match(/^Bearer\s+(.+)$/i);
-  if (!match || !process.env.GOOGLE_CLIENT_ID) {
-    send(res, 401, { error: "Silakan login menggunakan akun Google admin." });
+  const sessionId = cookieValue(req, "wedding_admin_session");
+  if (!sessionId) {
+    send(res, 401, { error: "Sesi admin tidak ditemukan. Silakan login kembali." });
     return false;
   }
 
   try {
-    const ticket = await googleClient.verifyIdToken({
-      idToken: match[1],
-      audience: process.env.GOOGLE_CLIENT_ID
-    });
-    const payload = ticket.getPayload();
+    const session = await redis.get(`wedding:admin_session:${sessionId}`);
+    const email = (session?.email || "").toLowerCase();
     const allowedEmail = (process.env.ADMIN_EMAIL || "c30109220094@aeu.edu.my").toLowerCase();
-    const email = (payload?.email || "").toLowerCase();
-
-    if (!payload?.email_verified || email !== allowedEmail) {
-      send(res, 403, { error: "Akun Google ini tidak memiliki akses admin." });
+    if (!session || email !== allowedEmail) {
+      send(res, 401, { error: "Sesi tidak valid atau sudah kedaluwarsa. Silakan login kembali." });
       return false;
     }
     return true;
   } catch {
-    send(res, 401, { error: "Login Google tidak valid atau sudah kedaluwarsa. Silakan login kembali." });
+    send(res, 500, { error: "Tidak dapat memverifikasi sesi admin. Periksa koneksi Upstash Redis." });
     return false;
   }
+}
+
+export function createToken(bytes = 32) {
+  return randomBytes(bytes).toString("hex");
 }
 
 export function cleanName(value) {
