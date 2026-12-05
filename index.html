@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#321523">
+  <title>Undangan Pernikahan | Nurul & Husni</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Great+Vibes&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <!-- COVER: nama tamu diambil dari URL ?to=Amri -->
+    <section class="cover" id="cover">
+      <div class="curtain curtain-top"></div>
+      <div class="cover-inner">
+        <div class="floral floral-left" aria-hidden="true">✿</div>
+        <div class="floral floral-right" aria-hidden="true">✿</div>
+        <p class="script cover-kicker">The Wedding Of</p>
+        <h1 class="couple-name">Nurul <span>&amp;</span> Husni</h1>
+        <p class="date">RABU, 20 OKTOBER 2027</p>
+        <div class="guest-box">
+          <p>Kepada Yth.</p>
+          <h2 id="guest-name">Tamu Undangan</h2>
+        </div>
+        <button class="open-button" id="open-invitation" type="button">
+          <span aria-hidden="true">✉</span> Buka Undangan
+        </button>
+      </div>
+      <p class="made-with">Undangan Pernikahan</p>
+    </section>
+
+    <!-- MAIN INVITATION: dibuka setelah tombol diklik -->
+    <section class="invitation hidden" id="invitation">
+      <nav class="music-control">
+        <button id="music-toggle" type="button" aria-label="Putar atau hentikan musik">♫ Musik</button>
+      </nav>
+      <header class="hero section-pad">
+        <p class="eyebrow">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيْمِ</p>
+        <p class="script">The Wedding Of</p>
+        <h1>Nurul <span>&amp;</span> Husni</h1>
+        <p class="hero-date">20 . 10 . 2027</p>
+        <div class="hero-photo" role="img" aria-label="Dekorasi bunga pernikahan"></div>
+        <p class="intro">Dengan memohon rahmat dan ridho Allah SWT, kami bermaksud menyelenggarakan pernikahan putra-putri kami.</p>
+      </header>
+
+      <section class="couple section-pad">
+        <p class="eyebrow">Kedua Mempelai</p>
+        <h2>Assalamu’alaikum Wr. Wb.</h2>
+        <p class="body-copy">Dengan penuh rasa syukur, kami mengundang Bapak/Ibu/Saudara/i untuk hadir dan memberikan doa restu pada pernikahan kami.</p>
+        <div class="person">
+          <div class="initial">N</div>
+          <h3>Nurul</h3>
+          <p>Putri dari Bapak [Nama Ayah] &amp; Ibu [Nama Ibu]</p>
+        </div>
+        <div class="ampersand">&amp;</div>
+        <div class="person">
+          <div class="initial">H</div>
+          <h3>Husni</h3>
+          <p>Putra dari Bapak [Nama Ayah] &amp; Ibu [Nama Ibu]</p>
+        </div>
+      </section>
+
+      <section class="story section-pad">
+        <p class="eyebrow">Our Story</p>
+        <h2>Kisah Kami</h2>
+        <p class="body-copy">Setiap pertemuan memiliki cerita. Dengan izin Allah, dua hati dipertemukan untuk melangkah bersama dalam ikatan suci pernikahan.</p>
+        <div class="story-line">
+          <div><span>01</span><h3>Awal Bertemu</h3><p>Awal dari sebuah cerita yang indah.</p></div>
+          <div><span>02</span><h3>Menjalin Komitmen</h3><p>Belajar saling mengenal dan menguatkan.</p></div>
+          <div><span>03</span><h3>Hari Bahagia</h3><p>Memulai perjalanan baru bersama.</p></div>
+        </div>
+      </section>
+
+      <section class="event section-pad">
+        <p class="eyebrow">Save The Date</p>
+        <h2>Waktu &amp; Tempat</h2>
+        <div class="countdown" id="countdown">
+          <div><strong id="days">--</strong><span>Hari</span></div>
+          <div><strong id="hours">--</strong><span>Jam</span></div>
+          <div><strong id="minutes">--</strong><span>Menit</span></div>
+          <div><strong id="seconds">--</strong><span>Detik</span></div>
+        </div>
+        <div class="event-card">
+          <h3>Akad Nikah</h3>
+          <p>Rabu, 20 Oktober 2027</p>
+          <p>08.00 WIB – Selesai</p>
+          <hr>
+          <h3>Resepsi</h3>
+          <p>Rabu, 20 Oktober 2027</p>
+          <p>11.00 WIB – Selesai</p>
+          <p class="venue">[Nama Gedung / Lokasi Acara]<br>[Alamat Lengkap]</p>
+          <a class="outline-button" href="https://maps.google.com/?q=Indonesia" target="_blank" rel="noopener">Lihat Lokasi</a>
+        </div>
+      </section>
+
+      <section class="gallery section-pad">
+        <p class="eyebrow">Our Moments</p>
+        <h2>Galeri</h2>
+        <div class="gallery-grid">
+          <div class="gallery-item gallery-one"></div>
+          <div class="gallery-item gallery-two"></div>
+          <div class="gallery-item gallery-three"></div>
+        </div>
+        <p class="hint">Ganti foto galeri dengan foto prewedding kalian di folder assets.</p>
+      </section>
+
+      <section class="rsvp section-pad">
+        <p class="eyebrow">RSVP</p>
+        <h2>Konfirmasi Kehadiran</h2>
+        <p class="body-copy">Mohon konfirmasi kehadiran melalui WhatsApp.</p>
+        <div class="rsvp-form">
+          <label for="rsvp-name">Nama</label>
+          <input id="rsvp-name" type="text" readonly>
+          <label for="attendance">Konfirmasi</label>
+          <select id="attendance">
+            <option value="Hadir">Hadir</option>
+            <option value="Tidak dapat hadir">Tidak dapat hadir</option>
+          </select>
+          <label for="guest-count">Jumlah tamu</label>
+          <select id="guest-count">
+            <option>1</option><option>2</option><option>3</option><option>4</option>
+          </select>
+          <button class="open-button" id="send-rsvp" type="button">Kirim RSVP via WhatsApp</button>
+        </div>
+      </section>
+
+      <section class="closing section-pad">
+        <p class="script">Terima Kasih</p>
+        <h2>Nurul &amp; Husni</h2>
+        <p>Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.</p>
+        <p class="arabic">وَبَارَكَ اللَّهُ لَكُمَا وَبَارَكَ عَلَيْكُمَا وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ</p>
+        <p>Wassalamu’alaikum Wr. Wb.</p>
+      </section>
+      <footer>Made with love · Nurul &amp; Husni · 2027</footer>
+    </section>
+  </main>
+  <audio id="background-music" loop preload="none" src="assets/music.mp3"></audio>
+  <script src="script.js"></script>
+</body>
+</html>
